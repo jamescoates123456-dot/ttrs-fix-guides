@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TT RS 8J Fix Guides</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TT RS <span>8J</span> Fix Guides</h1>
+      <p class="sub">2.5 TFSI · common problems, symptoms and fixes</p>
+    </div>
+    <button id="newBtn" class="primary">+ New guide</button>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search a symptom, e.g. misfire, boost, whistle…">
+    <div id="categories" class="chips"></div>
+  </div>
+
+  <main>
+    <section id="list" class="list"></section>
+    <section id="detail" class="detail">
+      <p class="empty">Pick a guide on the left to see the steps.</p>
+    </section>
+  </main>
+
+  <footer>
+    Community notes, not the official workshop manual. Always check torque specs and procedures for your car's VIN.
+    Work safely and use stands, never just a jack.
+  </footer>
+
+  <dialog id="formDialog">
+    <form id="guideForm" method="dialog">
+      <h2 id="formTitle">New guide</h2>
+      <label>Title <input name="title" required></label>
+      <div class="row">
+        <label>Category <input name="category" list="catList" required></label>
+        <datalist id="catList"></datalist>
+        <label>Difficulty (1–5) <input name="difficulty" type="number" min="1" max="5" value="2"></label>
+        <label>Time <input name="time" placeholder="1 hr"></label>
+      </div>
+      <label class="check"><input name="diy" type="checkbox" checked> Doable at home (DIY)</label>
+      <label>Symptoms <textarea name="symptoms" rows="2"></textarea></label>
+      <label>Tools (one per line) <textarea name="tools" rows="3"></textarea></label>
+      <label>Parts (one per line) <textarea name="parts" rows="2"></textarea></label>
+      <label>Steps (one per line) <textarea name="steps" rows="6" required></textarea></label>
+      <label>Warnings <textarea name="warnings" rows="2"></textarea></label>
+      <p id="formError" class="error"></p>
+      <div class="actions">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

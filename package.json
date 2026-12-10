@@ -1,0 +1,14 @@
+{
+  "name": "ttrs-fix-guides",
+  "version": "1.0.0",
+  "description": "A small full-stack app for storing and searching repair guides for the Audi TT RS (8J).",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "reset-db": "node -e \"import('fs').then(f=>f.rmSync('guides.db',{force:true}))\" && node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

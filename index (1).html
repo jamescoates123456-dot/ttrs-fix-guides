@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TT RS 8J Fix Guides</title>
+  <meta name="claude:search" content="A searchable library of repair guides for the Audi TT RS 8J with the 2.5 TFSI engine. Search by symptom, filter by category, and open step-by-step guides with tools, parts, difficulty and safety warnings. You can add, edit and delete your own guides. Dark garage-style repair manual.">
+  <style>
+:root {
+  --bg: #111214;
+  --panel: #1a1c1f;
+  --line: #2b2e33;
+  --text: #e8e9eb;
+  --muted: #9a9ea6;
+  --accent: #e0302b;
+  --ok: #3fb67a;
+  --warn: #e3a33b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 28px; border-bottom: 1px solid var(--line);
+}
+h1 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+h1 span { color: var(--accent); }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: #ff7a75; }
+
+.toolbar { padding: 16px 28px; display: grid; gap: 12px; }
+input, textarea {
+  width: 100%; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: inherit;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 4px 12px; border-radius: 99px; font-size: 13px; }
+.chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+main {
+  display: grid; grid-template-columns: 340px 1fr; gap: 20px;
+  padding: 0 28px 20px; min-height: 60vh;
+}
+.list { display: grid; gap: 8px; align-content: start; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; cursor: pointer; text-align: left;
+}
+.card:hover, .card.selected { border-color: var(--accent); }
+.card h3 { margin: 0 0 4px; font-size: 15px; }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+
+.tag { padding: 1px 8px; border-radius: 4px; background: var(--line); font-size: 12px; }
+.tag.diy { background: rgba(63,182,122,.15); color: var(--ok); }
+.tag.shop { background: rgba(227,163,59,.15); color: var(--warn); }
+
+.detail {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px 28px;
+}
+.detail h2 { margin: 0 0 8px; }
+.detail h4 { margin: 22px 0 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.detail ol { padding-left: 22px; }
+.detail ol li { margin-bottom: 8px; }
+.dots { letter-spacing: 2px; color: var(--accent); }
+.warning {
+  margin-top: 20px; padding: 12px 14px; border-left: 3px solid var(--warn);
+  background: rgba(227,163,59,.08); border-radius: 4px;
+}
+.detail .actions { display: flex; gap: 8px; margin-top: 24px; }
+.empty { color: var(--muted); }
+
+footer { padding: 16px 28px 28px; color: var(--muted); font-size: 12px; }
+
+dialog {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; width: min(620px, 92vw); padding: 24px;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog form { display: grid; gap: 12px; }
+dialog h2 { margin: 0; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+label.check { display: flex; align-items: center; gap: 8px; }
+label.check input { width: auto; }
+.row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+.error { color: #ff7a75; margin: 0; min-height: 1em; }
+
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TT RS <span>8J</span> Fix Guides</h1>
+      <p class="sub">2.5 TFSI · common problems, symptoms and fixes</p>
+    </div>
+    <button id="newBtn" class="primary">+ New guide</button>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search a symptom, e.g. misfire, boost, whistle…">
+    <div id="categories" class="chips"></div>
+  </div>
+
+  <main>
+    <section id="list" class="list"></section>
+    <section id="detail" class="detail">
+      <p class="empty">Pick a guide on the left to see the steps.</p>
+    </section>
+  </main>
+
+  <footer>
+    Community notes, not the official workshop manual. Always check torque specs and procedures for your car's VIN.
+    Work safely and use stands, never just a jack.<br>Online preview: guides you add or edit are saved in this browser only.
+  </footer>
+
+  <dialog id="formDialog">
+    <form id="guideForm" method="dialog">
+      <h2 id="formTitle">New guide</h2>
+      <label>Title <input name="title" required></label>
+      <div class="row">
+        <label>Category <input name="category" list="catList" required></label>
+        <datalist id="catList"></datalist>
+        <label>Difficulty (1–5) <input name="difficulty" type="number" min="1" max="5" value="2"></label>
+        <label>Time <input name="time" placeholder="1 hr"></label>
+      </div>
+      <label class="check"><input name="diy" type="checkbox" checked> Doable at home (DIY)</label>
+      <label>Symptoms <textarea name="symptoms" rows="2"></textarea></label>
+      <label>Tools (one per line) <textarea name="tools" rows="3"></textarea></label>
+      <label>Parts (one per line) <textarea name="parts" rows="2"></textarea></label>
+      <label>Steps (one per line) <textarea name="steps" rows="6" required></textarea></label>
+      <label>Warnings <textarea name="warnings" rows="2"></textarea></label>
+      <p id="formError" class="error"></p>
+      <div class="actions">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog"><p id="confirmText"></p><div class="actions"><button id="confirmNo">Cancel</button><button id="confirmYes" class="primary">Delete</button></div></dialog>
+<script>{
+// Front end: talks to the Express API with fetch() and draws the page.
+
+const state = { q: "", category: "", selectedId: null, editingId: null };
+
+const $ = (sel) => document.querySelector(sel);
+const listEl = $("#list");
+const detailEl = $("#detail");
+const dialog = $("#formDialog");
+const form = $("#guideForm");
+
+// Escape text before putting it into HTML, so user input can't break the page.
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const dots = (n) => "●".repeat(n) + "○".repeat(5 - n);
+
+
+const SEED = [{"id":1,"title":"Misfire / failing ignition coil","category":"Engine","difficulty":1,"time":"30 min","diy":true,"symptoms":"Rough idle, juddering under load, flashing engine light, fault codes P0300–P0305.","tools":["OBD2 scanner or VCDS","Coil pack puller (or careful hands)","Torx/socket set"],"parts":["Ignition coil (many owners fit the later 'red top' revision)","Spark plugs if due"],"steps":["Let the engine cool down completely.","Read the fault codes. P030X tells you the cylinder (e.g. P0303 = cylinder 3).","Remove the engine cover and find the coil for that cylinder.","Swap that coil with one from another cylinder, clear the codes and drive.","If the misfire moves to the new cylinder, the coil is bad. If it stays, check the spark plug or injector.","Unplug the connector, pull the coil straight up and fit the new one.","Clear codes and test drive."],"warnings":"If one coil has failed and the others are old, consider replacing all five. Check plug gap and condition while you are in there."},{"id":2,"title":"Loss of boost: diverter valve failure","category":"Turbo / Boost","difficulty":2,"time":"1 hr","diy":true,"symptoms":"Car feels flat, boost drops off under load, fluttering or hissing noise, underboost code P0299.","tools":["OBD2 scanner or VCDS","Socket and Torx set","Torch"],"parts":["Diverter valve (latest OEM revision or an aftermarket piston-type valve)"],"steps":["Log boost (actual vs requested) with VCDS or a logger to confirm underboost.","Check intake pipes and intercooler hoses for splits or loose clamps first; they are cheaper to fix.","Locate the electronic diverter valve on the turbo housing.","Unplug the connector and remove the mounting screws.","Inspect the diaphragm. A tear or stretched rubber confirms the fault.","Fit the new valve with a new gasket/O-ring and torque the screws to spec.","Clear codes and re-log boost to confirm."],"warnings":"Access around the turbo is tight and it gets very hot. Work only on a cold engine."},{"id":3,"title":"PCV / oil separator diaphragm failure","category":"Engine","difficulty":2,"time":"1–2 hrs","diy":true,"symptoms":"Whistling or howling at idle, high or hunting idle, lean codes (P0171), oil consumption, hard to remove oil filler cap with engine running.","tools":["Socket set","Torx set","Pick tool"],"parts":["PCV valve / oil separator diaphragm or complete unit"],"steps":["Quick test: with engine idling, slowly remove the oil filler cap. Strong suction pulling the cap down usually means a failed PCV diaphragm.","Turn the engine off and let it cool.","Locate the PCV / oil separator unit on the engine.","Remove the connected breather hoses and the mounting screws.","Replace the diaphragm or the whole unit.","Refit hoses, clear any lean codes, and re-check idle and filler cap suction."],"warnings":"Check all breather hoses at the same time; old plastic can crack when disturbed."},{"id":4,"title":"Carbon build-up on intake valves","category":"Engine","difficulty":4,"time":"Half day+","diy":false,"symptoms":"Cold-start misfires, rough idle, gradual loss of power. Common on direct-injection engines at higher mileage.","tools":["Workshop: walnut blasting kit, intake manifold gaskets"],"parts":["Intake manifold gaskets","Walnut shell media"],"steps":["Rule out coils and plugs first; they cause similar symptoms.","Remove the intake manifold to access the intake ports.","Inspect the valves. Heavy black deposits confirm carbon build-up.","Rotate the engine so each cylinder's valves are closed, then walnut-blast the ports.","Vacuum out all media thoroughly before refitting.","Refit the intake with new gaskets and clear adaptations if needed."],"warnings":"Best done by a workshop with the right equipment. Leaving blasting media in the port can damage the engine."},{"id":5,"title":"Haldex (AWD) oil and filter service","category":"Drivetrain","difficulty":2,"time":"1 hr","diy":true,"symptoms":"Car behaves like front-wheel drive, wheelspin off the line, Haldex pump fault codes. Often caused by a skipped service.","tools":["Car lifted level (ramps/jack stands)","Fluid pump","Torx/hex sockets","Drain tray"],"parts":["Haldex oil","Haldex filter","Drain/fill plug seals"],"steps":["Lift the car safely and keep it level.","Locate the Haldex unit at the rear differential.","Remove the fill plug first (so you know you can refill), then the drain plug.","Drain the old oil and remove the filter.","Fit the new filter and the drain plug with a new seal.","Pump in fresh Haldex oil until it reaches the fill hole, then refit the fill plug.","Use VCDS to check the Haldex pump runs and there are no faults."],"warnings":"Check the service interval for your car. A clogged filter can kill the Haldex pump, which is a much bigger bill."},{"id":6,"title":"Magnetic Ride damper fault","category":"Suspension","difficulty":3,"time":"2–3 hrs per axle","diy":true,"symptoms":"Suspension warning light, harsh or crashy ride, knocking over bumps, oily leaking damper.","tools":["VCDS","Spring compressor","Jack and stands","Socket set"],"parts":["Magnetic Ride damper (or full coilover kit if converting)"],"steps":["Scan the suspension module to see which damper is reporting a fault.","Inspect all four dampers for oil leaks and damaged wiring connectors.","Check the connector at the top of the faulty damper before buying parts.","Remove the wheel, unplug the damper and remove it from the car.","Swap the damper (compress the spring safely if it is a strut).","Refit, clear codes and test drive."],"warnings":"Converting to non-magnetic coilovers needs the system coded out or the light will stay on. Spring compressors can be dangerous if used wrong."},{"id":7,"title":"Rattle on cold start: timing chain check","category":"Engine","difficulty":5,"time":"Workshop job","diy":false,"symptoms":"Rattle for a few seconds on cold start, timing / cam position correlation codes.","tools":["VCDS for cam/crank correlation values"],"parts":["Diagnosis first; parts depend on findings"],"steps":["Record when the noise happens (cold start only? how long?).","Read codes and check cam/crank correlation values with VCDS.","Check oil level and quality; low or old oil makes tensioner noise worse.","Take the readings and a video of the noise to a specialist."],"warnings":"On this engine the timing chain sits at the gearbox end, so the work is big and usually means removing the engine/gearbox. Do not ignore the noise."},{"id":8,"title":"Front brake pads and discs","category":"Brakes","difficulty":2,"time":"1–2 hrs","diy":true,"symptoms":"Pad wear warning light, grinding or squealing, vibration under braking, lip on disc edge.","tools":["Jack and stands","Torque wrench","Piston retraction tool","Brake cleaner","Socket set"],"parts":["Pads","Discs","Wear sensor (replace if triggered)"],"steps":["Loosen wheel bolts, lift the car and support it on stands.","Remove the wheel and the pad retaining pins/clips.","Remove the pads and push the caliper pistons back carefully.","Remove the caliper if replacing discs, then remove the disc.","Clean the hub face, fit the new disc and refit the caliper.","Fit new pads and the wear sensor, refit pins/clips.","Torque everything to spec, pump the pedal before driving, then bed the pads in."],"warnings":"Brakes are safety critical. If you are unsure about anything, get them checked by a professional."},{"id":9,"title":"Flat battery / parasitic drain","category":"Electrical","difficulty":2,"time":"1–2 hrs","diy":true,"symptoms":"Car will not start after sitting a few days, random electrical faults, low voltage warnings.","tools":["Multimeter","Battery charger"],"parts":["Battery (if it fails a load test)"],"steps":["Fully charge the battery and have it load tested. Many 'drains' are just a tired battery.","Check charging voltage with the engine running (roughly 13.8–14.7 V).","For a drain test: lock the car and wait for the modules to sleep (can take 30+ minutes).","Measure current draw with the multimeter in series on the negative terminal.","If draw is high, pull fuses one at a time to find the circuit responsible."],"warnings":"Opening a door or the boot wakes the modules up and resets the sleep timer."}];
+const KEY = "ttrs-guides-v1";
+let store;
+try { store = JSON.parse(localStorage.getItem(KEY)) || SEED; } catch { store = SEED; }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+async function api(path, options = {}) {
+  const url = new URL(path, "http://local");
+  const parts = url.pathname.split("/").filter(Boolean); // api, guides, id
+  const method = options.method || "GET";
+  const body = options.body ? JSON.parse(options.body) : null;
+  if (parts[1] === "categories") return [...new Set(store.map(g => g.category))].sort();
+  const id = Number(parts[2]);
+  if (method === "GET" && !id) {
+    const q = (url.searchParams.get("q") || "").toLowerCase(), c = url.searchParams.get("category") || "";
+    return store.filter(g => (!c || g.category === c) &&
+      [g.title, g.symptoms, g.steps.join(" ")].join(" ").toLowerCase().includes(q))
+      .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
+  }
+  if (method === "GET") return store.find(g => g.id === id);
+  if (method === "DELETE") { store = store.filter(g => g.id !== id); persist(); return null; }
+  if (!body.title?.trim()) throw new Error("Title is required");
+  if (!body.category?.trim()) throw new Error("Category is required");
+  if (!body.steps.length) throw new Error("Add at least one step");
+  if (method === "POST") { const g = { ...body, id: Math.max(0, ...store.map(g => g.id)) + 1 }; store.push(g); persist(); return g; }
+  store = store.map(g => g.id === id ? { ...body, id } : g); persist(); return { ...body, id };
+}
+
+async function loadCategories() {
+  const cats = await api("/api/categories");
+  $("#categories").innerHTML = ["", ...cats].map((c) =>
+    `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c || "All")}</button>`
+  ).join("");
+  $("#catList").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
+}
+
+async function loadList() {
+  const params = new URLSearchParams({ q: state.q, category: state.category });
+  const guides = await api(`/api/guides?${params}`);
+  listEl.innerHTML = guides.length ? guides.map((g) => `
+    <div class="card ${g.id === state.selectedId ? "selected" : ""}" data-id="${g.id}">
+      <h3>${esc(g.title)}</h3>
+      <div class="meta">
+        <span class="tag">${esc(g.category)}</span>
+        <span class="tag ${g.diy ? "diy" : "shop"}">${g.diy ? "DIY" : "Workshop"}</span>
+        <span class="dots" title="Difficulty">${dots(g.difficulty)}</span>
+      </div>
+    </div>`).join("") : `<p class="empty">No guides match that search.</p>`;
+}
+
+async function showGuide(id) {
+  state.selectedId = id;
+  const g = await api(`/api/guides/${id}`);
+  const list = (items) => items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "<p class='empty'>None listed</p>";
+  detailEl.innerHTML = `
+    <h2>${esc(g.title)}</h2>
+    <div class="meta">
+      <span class="tag">${esc(g.category)}</span>
+      <span class="tag ${g.diy ? "diy" : "shop"}">${g.diy ? "DIY" : "Workshop job"}</span>
+      <span>Difficulty <span class="dots">${dots(g.difficulty)}</span></span>
+      ${g.time ? `<span>⏱ ${esc(g.time)}</span>` : ""}
+    </div>
+    <h4>Symptoms</h4><p>${esc(g.symptoms) || "—"}</p>
+    <h4>Tools</h4>${list(g.tools)}
+    <h4>Parts</h4>${list(g.parts)}
+    <h4>Steps</h4><ol>${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    ${g.warnings ? `<div class="warning">⚠️ ${esc(g.warnings)}</div>` : ""}
+    <div class="actions">
+      <button id="editBtn">Edit</button>
+      <button id="deleteBtn" class="danger">Delete</button>
+    </div>`;
+  $("#editBtn").onclick = () => openForm(g);
+  $("#deleteBtn").onclick = () => removeGuide(g);
+  loadList();
+}
+
+function openForm(g = null) {
+  state.editingId = g?.id ?? null;
+  $("#formTitle").textContent = g ? "Edit guide" : "New guide";
+  $("#formError").textContent = "";
+  form.reset();
+  if (g) {
+    for (const key of ["title", "category", "difficulty", "time", "symptoms", "warnings"]) form[key].value = g[key] ?? "";
+    for (const key of ["tools", "parts", "steps"]) form[key].value = g[key].join("\n");
+    form.diy.checked = g.diy;
+  }
+  dialog.showModal();
+}
+
+async function saveForm(e) {
+  e.preventDefault();
+  const lines = (v) => v.split("\n").map((s) => s.trim()).filter(Boolean);
+  const body = {
+    title: form.title.value, category: form.category.value,
+    difficulty: Number(form.difficulty.value), time: form.time.value,
+    diy: form.diy.checked, symptoms: form.symptoms.value, warnings: form.warnings.value,
+    tools: lines(form.tools.value), parts: lines(form.parts.value), steps: lines(form.steps.value),
+  };
+  try {
+    const saved = state.editingId
+      ? await api(`/api/guides/${state.editingId}`, { method: "PUT", body: JSON.stringify(body) })
+      : await api("/api/guides", { method: "POST", body: JSON.stringify(body) });
+    dialog.close();
+    await loadCategories();
+    showGuide(saved.id);
+  } catch (err) {
+    $("#formError").textContent = err.message;
+  }
+}
+
+async function removeGuide(g) {
+  $("#confirmText").textContent = `Delete "${g.title}"?`;
+  const ok = await new Promise((res) => { const d = $("#confirmDialog"); d.showModal();
+    $("#confirmYes").onclick = () => { d.close(); res(true); }; $("#confirmNo").onclick = () => { d.close(); res(false); }; });
+  if (!ok) return;
+  await api(`/api/guides/${g.id}`, { method: "DELETE" });
+  state.selectedId = null;
+  detailEl.innerHTML = `<p class="empty">Guide deleted.</p>`;
+  await loadCategories();
+  loadList();
+}
+
+// Wire up events
+let searchTimer;
+$("#search").addEventListener("input", (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.q = e.target.value; loadList(); }, 200);
+});
+$("#categories").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  state.category = chip.dataset.cat;
+  loadCategories();
+  loadList();
+});
+listEl.addEventListener("click", (e) => {
+  const card = e.target.closest(".card");
+  if (card) showGuide(Number(card.dataset.id));
+});
+$("#newBtn").onclick = () => openForm();
+$("#cancelBtn").onclick = () => dialog.close();
+form.addEventListener("submit", saveForm);
+
+loadCategories();
+loadList();
+
+}</script>
+</body>
+</html>
